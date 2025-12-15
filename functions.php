@@ -293,11 +293,18 @@ function render_project_gallery_field( $post ) {
                 mediaFrame.on('select', function() {
                     var selection = mediaFrame.state().get('selection');
                     var ids = [];
+                    var previewHtml = '';
                     selection.each(function(attachment) {
-                        ids.push(attachment.id);
+                        var data = attachment.toJSON();
+                        ids.push(data.id);
+                        var thumb = (data.sizes && data.sizes.thumbnail) ? data.sizes.thumbnail.url : data.url;
+                        previewHtml += '<div style="display: inline-block; margin: 5px; position: relative;">' +
+                            '<img src="' + thumb + '" style="max-width:150px;display:block;" />' +
+                            '<button type="button" class="remove-gallery-image" data-id="' + data.id + '" style="position: absolute; top: 0; right: 0; background: red; color: white; border: none; cursor: pointer; padding: 5px 10px;">✕</button>' +
+                            '</div>';
                     });
-                    $('#project_gallery').val(ids.join(','));
-                    location.reload();
+                    $('input[name="project_gallery"]').val(ids.join(','));
+                    $('#project_gallery_preview').html(previewHtml);
                 });
 
                 mediaFrame.open();
@@ -305,11 +312,11 @@ function render_project_gallery_field( $post ) {
 
             $(document).on('click', '.remove-gallery-image', function(e) {
                 e.preventDefault();
-                var id = $(this).data('id');
-                var current = $('#project_gallery').val();
-                var ids = current.split(',');
-                ids = ids.filter(function(value) { return value != id; });
-                $('#project_gallery').val(ids.join(','));
+                var id = $(this).data('id').toString();
+                var current = $('input[name="project_gallery"]').val();
+                var ids = current ? current.split(',') : [];
+                ids = ids.filter(function(value) { return value && value !== id; });
+                $('input[name="project_gallery"]').val(ids.join(','));
                 $(this).parent().remove();
             });
         });
